@@ -27,6 +27,11 @@
   https://github.com/themartiancompany/evm-gnupg)
 collection manuals.
 
+The manuals can be browsed in HTML
+format on this repository's
+[Github pages](
+  https://themartiancompany.github.io/evm-gnupg-man).
+
 ## Installation
 
 The manuals in this source repo
