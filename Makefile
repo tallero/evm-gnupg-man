@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0
 
 #    -----------------------------------------------------
 #    Copyright © 2024, 2025, 2026  Pellegrino Prevete
@@ -24,23 +24,23 @@
 #    along with this program.
 #    If not, see <https://www.gnu.org/licenses/>.
 
-PREFIX ?= /usr/local
+SHELL ?= bash
+_VERSION ?= 0.0.0.0.0.0.0.0.1.1.1.1.1.1
 _PROJECT=evm-gnupg
+_MAN_DOMAIN ?= $(_PROJECT).man.humaninstrumentalityproject.org
+_GITHUB_NS ?= themartiancompany
+PREFIX ?= /usr/local
 DOC_DIR=$(DESTDIR)$(PREFIX)/share/doc/$(_PROJECT)
 DATA_DIR=$(DESTDIR)$(PREFIX)/share/$(_PROJECT)
 MAN_DIR?=$(DESTDIR)$(PREFIX)/share/man
 
 MAN_FILES=\
   $(wildcard \
-      *1.rst)
+      *.1.rst)
 
 DOCS_FILES=\
   $(wildcard \
       *.md)
-
-MAN_FILES=\
-  $(wildcard \
-      *1.rst)
 
 _INSTALL_FILE=\
   install \
@@ -54,18 +54,224 @@ _INSTALL_DIR=\
 
 all: build-man
 
+install: install-doc install-man
+
 build-man:
 
 	mkdir \
 	  -p \
 	  "build"
+	sed \
+	  "s/insert.version.here/$(_VERSION)/g" \
+	  "variables.rst" > \
+	  "build/variables.rst"; \
+	_DOMAIN="$(_PROJECT).man.$(_MAN_DOMAIN)"; \
+	_GH_DOMAIN="https://$(_GITHUB_NS).github.io/$(_PROJECT)-man"; \
+	cp \
+	  $(MAN_FILES) \
+	  "variables.rst" \
+	  "build"; \
+	if [[ "$(_GITHUB_NS)" != ""  ]]; then \
+	  sed \
+	    "s|insert.domain.here|$${_GH_DOMAIN}|g" \
+	    -i \
+	    "build/variables.rst"; \
+	fi; \
+	make \
+	  build-man-docutils
+
+build-man-docutils:
+
+	cd \
+	  build; \
+	echo \
+	  "$${PWD}"; \
 	for _file in $(MAN_FILES); do \
 	  rst2man \
-	    "$${_file}" \
-	    "$${PWD}/build/$${_file%.rst}"; \
+	    "$${PWD}/$${_file}" \
+	    "$${PWD}/$${_file%.rst}"; \
 	done
 
-install: install-doc install-man
+build-man-pandoc:
+
+	cd \
+	  build; \
+	echo \
+	  "$${PWD}"; \
+	for _file in $(MAN_FILES); do \
+	  pandoc \
+	    --verbose \
+	    -M \
+	      "en" \
+	    -f \
+	      "rst" \
+	    -t \
+	      "man" \
+	    -s \
+	      "$${PWD}/$${_file}" \
+	    -o \
+	      "$${PWD}/$${_file%.rst}"; \
+	done
+
+build-gh-pages:
+
+	make \
+	  "build-man"; \
+	cp \
+	  "index.rst" \
+	  *".html" \
+	  *".css" \
+	  "build"; \
+	git \
+	  init \
+	    "build" \
+	    --initial-branch \
+	      "gh-pages" || \
+	git \
+	  clone \
+	    "https://github.com/$(_GITHUB_NS)/$(_PROJECT)-man" \
+	    --branch \
+	      "gh-pages" \
+	    "build" || \
+	true; \
+	git \
+	  -C \
+	    "build" \
+	  remote \
+	    add \
+	      "origin" \
+	      "github:$(_GITHUB_NS)/$(_PROJECT)-man" || \
+	true; \
+	git \
+	  -C \
+	    "build" \
+	  pull \
+	    "origin" \
+	      "gh-pages" || \
+	true; \
+	make \
+	  build-gh-pages-pandoc; \
+	cd \
+	  build; \
+	rm \
+	  -vrf \
+	  "dark-mode.css" \
+	  *"tags.html" \
+	  "$${PWD}/"*.1 \
+	  "$${PWD}/"*".1.rst" \
+	  "$${PWD}/"*".rst"; \
+	git \
+	  add \
+	    *".html"; \
+	git \
+ 	  commit \
+	    -a \
+	    -S \
+	    -m \
+	    "Build manual pages."
+
+build-gh-pages-docutils:
+
+	cd \
+	  "build"; \
+	for _file in $(MAN_FILES); do \
+	  cat \
+	    "$${_file%.rst}" | \
+	    groff \
+	      -mandoc \
+	      -T \
+	        "html" > \
+	    "$${_file%.1.rst}.html"; \
+	done; \
+	rst2html \
+	  "$${PWD}/index.rst" \
+	  "$${PWD}/index.html"; \
+
+build-gh-pages-pandoc:
+
+	cd \
+	  "build"; \
+	for _file in $(MAN_FILES); do \
+	  cat \
+	    "$${PWD}/$${_file%.rst}" | \
+	    groff \
+	      -mandoc \
+	      -T \
+	        "html" > \
+	    "$${PWD}/$${_file%.1.rst}.temp.html" || \
+	  true; \
+	  pandoc \
+	    --verbose \
+	    -f \
+	      "html" \
+	    -M \
+	      "en" \
+	    -H \
+	      "$${PWD}/$${_file%.1.rst}.tags.html" \
+	    -H \
+	      "dark-mode.css" \
+	    -s \
+	      "$${PWD}/$${_file%.1.rst}.temp.html" \
+	    -V \
+	      maxwidth="80%" \
+	    -o \
+	      "$${PWD}/$${_file%.1.rst}.html" || \
+	  true; \
+	  rm \
+	    -vrf \
+	    "$${PWD}/$${_file%.1.rst}.temp.html"; \
+	done; \
+	rst2html \
+	  --initial-header-level=2 \
+	  "$${PWD}/index.rst" \
+	  "$${PWD}/index.temp.html"; \
+	pandoc \
+	  --verbose \
+	  -M \
+	    "en" \
+	  -f \
+	    "html" \
+	  -H \
+	    "$${PWD}/index.tags.html" \
+	  -H \
+	    "dark-mode.css" \
+	  -V \
+	    title="" \
+	  -V \
+	    maxwidth="80%" \
+	  -s \
+	    "$${PWD}/index.temp.html" \
+	  -o \
+	    "$${PWD}/index.html" || \
+	true; \
+	rst2html \
+	  --initial-header-level=2 \
+	  "$${PWD}/AUTHORS.rst" \
+	  "$${PWD}/AUTHORS.html"; \
+	pandoc \
+	  --verbose \
+	  -M \
+	    "en" \
+	  -f \
+	    "html" \
+	  -H \
+	    "$${PWD}/AUTHORS.tags.html" \
+	  -H \
+	    "dark-mode.css" \
+	  -V \
+	    title="" \
+	  -V \
+	    maxwidth="80%" \
+	  -s \
+	    "$${PWD}/AUTHORS.temp.html" \
+	  -o \
+	    "$${PWD}/AUTHORS.html" || \
+	true; \
+	rm \
+	  -vrf \
+	  "$${PWD}/AUTHORS.html" \
+	  "$${PWD}/index.temp.html"
+
 
 install-doc:
 
@@ -73,7 +279,7 @@ install-doc:
 	#   $(DOC_FILES) \
 	#   -t \
 	#   $(DOC_DIR)
-	$(_INSTALL_FILE) \
+	$(INSTALL_FILE) \
 	  "README.md" \
 	  -t \
 	  $(DOC_DIR)/README.man.md
@@ -82,15 +288,38 @@ install-man:
 
 	$(_INSTALL_DIR) \
 	  "$(MAN_DIR)/man1"
-	rst2man \
-	  "evm-gpg.1.rst" \
-	  "$(MAN_DIR)/man1/evm-gpg.1"
+	if [[ ! -e "build" ]]; then \
+	  make \
+	    build-man; \
+	fi
+	for _file in $(MAN_FILES); do \
+          $(_INSTALL_FILE) \
+	    "$${PWD}/build/$${_file%.rst}" \
+	    "$(MAN_DIR)/man1/$${_file%.rst}"; \
+	done
+
+publish: publish-gh-pages
+
+publish-gh-pages:
+
+	make \
+	  "build-gh-pages"; \
+	cd \
+	  "build"; \
+	git \
+	  push \
+	    "origin" \
+	    "gh-pages" \
+	    --force
+
+uninstall: uninstall-man
 
 uninstall-man:
 
-	rm \
-	  -rf \
-	  "$(MAN_DIR)/man1/evm-gpg.1"
+	for _file in $(MAN_FILES); do \
+	  rm \
+	    -vrf \
+	    "$(MAN_DIR)/man1/$${_file%.rst}"; \
+	done
 
-
-.PHONY: install install-doc install-man
+.PHONY: build-man build-gh-pages install install-doc install-man publish publish-gh-pages uninstall uninstall-man
