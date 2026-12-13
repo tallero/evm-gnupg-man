@@ -44,7 +44,11 @@ See also
 
 .. [2]  `EVM GNUPG Github git repository`_
 
-.. [3]  `OpenPGP on Ethereum specification`_
+.. [4]  `OpenPGP on Ethereum specification`_
+
+.. [5]  `Ethereum Virtual Machine File System documentation`_
+
+.. [6]  `LibEVM documentation`_
 
 Bugs
 =======
