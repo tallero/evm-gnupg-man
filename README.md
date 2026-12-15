@@ -21,13 +21,16 @@
 [comment]: <> (General Public License along with this program.)
 [comment]: <> (If not, see <https://www.gnu.org/licenses/>.)
 
-# EVM GNUPG manual
+# EVM GNU Privacy Guard manual
 
-[EVM GNUPG](
-  https://github.com/themartiancompany/evm-gnupg)
-collection manuals.
+[EVM GNU Privacy Guard](
+  https://evm-gnupg.humaninstrumentalityproject.org)
+ manuals.
 
-The manuals can be browsed in HTML
+The manuals can be browsed in HTML on
+[`evm-gnupg.man.humaninstrumentalityproject.org`](
+  https://evm-gnupg.man.humaninstrumentalityproject.org).
+
 format on this repository's
 [Github pages](
   https://themartiancompany.github.io/evm-gnupg-man).
@@ -45,7 +48,7 @@ make \
 The collection has officially been published on the
 the uncensorable
 [Ur](
-  https://github.com/themartiancompany/ur)
+  https://ur.humaninstrumentalityproject.org)
 user repository and application store as
 `evm-gnupg`.
 The source code is published on the
@@ -53,7 +56,7 @@ The source code is published on the
   https://github.com/themartiancompany/evmfs)
 so it can't possibly be taken down.
 
-To install it from there just type
+To install the program from Ur type
 
 ```bash
 ur \

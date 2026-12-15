@@ -2,10 +2,10 @@
 .. _evm-gpg:
      insert.domain.here/evm-gpg.html
 .. _OpenPGP on Ethereum specification:
-     https://themartiancompany.github.io/evm-gnupg-docs/openpgp-on-ethereum.html
+     https://evm-gnupg.docs.humaninstrumentalityproject.org/openpgp-on-ethereum.html
 .. _EVM GNUPG Github git repository:
      https://github.com/themartiancompany/evm-gnupg
 .. _Ethereum Virtual Machine File System documentation:
-     https://github.com/themartiancompany/evmfs-docs
+     https://evmfs.docs.humaninstrumentalityproject.org
 .. _LibEVM documentation:
-     https://themartiancompany.github.io/libevm-docs
+     https://libevm.docs.humaninstrumentalityproject.org
